@@ -375,56 +375,106 @@ namespace Pinca_IT201NS_Lesson4Activity
 
         private void button2_Click(object sender, EventArgs e)
         {
+            grossincome = basic_netincome + hono_netincome + other_netincome;
+            gross_incomeTxtbox.Text = grossincome.ToString("n2");
+        
+            if (grossincome <= 0)
+            {
+                sss_contrib = 0;
+                philhealth_contrib = 0;
+                pagibig_contrib = 0;
+                tax_contrib = 0;
+            }
+            else
+            {
+                if (grossincome < 5250)
+                {
+                    sss_contrib = 250.00;
+                }
+                else if (grossincome >= 34750)
+                {
+                    sss_contrib = 1750.00;
+                }
+                else
+                {
+                    double step = Math.Floor((grossincome - 5250) / 500);
+                    double msc = 5500 + (step * 500);
+                    sss_contrib = msc * 0.05;
+                }
+        
+                if (grossincome <= 10000)
+                {
+                    philhealth_contrib = 250.00;
+                }
+                else if (grossincome >= 100000)
+                {
+                    philhealth_contrib = 2500.00;
+                }
+                else
+                {
+                    philhealth_contrib = (grossincome * 0.05) / 2;
+                }
+        
+                pagibig_contrib = (grossincome > 10000) ? 200.00 : (grossincome * 0.02);
+                double monthlyTaxable = grossincome - (sss_contrib + philhealth_contrib + pagibig_contrib);
+                double annualTaxable = monthlyTaxable * 12;
+                double annualTax = 0;
+        
+                if (annualTaxable <= 250000)
+                {
+                    annualTax = 0;
+                }
+                else if (annualTaxable <= 400000)
+                {
+                    annualTax = (annualTaxable - 250000) * 0.15;
+                }
+                else if (annualTaxable <= 800000)
+                {
+                    annualTax = 22500 + ((annualTaxable - 400000) * 0.20);
+                }
+                else if (annualTaxable <= 2000000)
+                {
+                    annualTax = 102500 + ((annualTaxable - 800000) * 0.25);
+                }
+                else if (annualTaxable <= 8000000)
+                {
+                    annualTax = 402500 + ((annualTaxable - 2000000) * 0.30);
+                }
+                else
+                {
+                    annualTax = 2202500 + ((annualTaxable - 8000000) * 0.35);
+                }
+                tax_contrib = annualTax / 12;
+            }
+            sss_contribTxtbox.Text = sss_contrib.ToString("n2");
+            philhealth_contribTxtbox.Text = philhealth_contrib.ToString("n2");
+            pagibig_contribTxtbox.Text = pagibig_contrib.ToString("n2");
+            tax_contribTxtbox.Text = tax_contrib.ToString("n2");
+        
             try
             {
-                sss_contrib = Convert.ToDouble(sss_contribTxtbox.Text);
-                pagibig_contrib = Convert.ToDouble(pagibig_contribTxtbox.Text);
-                philhealth_contrib = Convert.ToDouble(philhealth_contribTxtbox.Text);
-                tax_contrib = Convert.ToDouble(tax_contribTxtbox.Text);
-
+                sss_loan = string.IsNullOrWhiteSpace(sss_loanTxtbox.Text) ? 0 : Convert.ToDouble(sss_loanTxtbox.Text);
+                pagibig_loan = string.IsNullOrWhiteSpace(pagibig_loanTxtbox.Text) ? 0 : Convert.ToDouble(pagibig_loanTxtbox.Text);
+                salary_loan = string.IsNullOrWhiteSpace(sal_loanTxtbox.Text) ? 0 : Convert.ToDouble(sal_loanTxtbox.Text);
+                faculty_sav_loan = string.IsNullOrWhiteSpace(FS_loanTxtbox.Text) ? 0 : Convert.ToDouble(FS_loanTxtbox.Text);
+                salary_savings = string.IsNullOrWhiteSpace(FSD_depositTxtbox.Text) ? 0 : Convert.ToDouble(FSD_depositTxtbox.Text);
+                other_deduction = string.IsNullOrWhiteSpace(otherLoanTxtbox.Text) ? 0 : Convert.ToDouble(otherLoanTxtbox.Text);
             }
             catch (Exception)
             {
-                if (TxtboxCheckEmpty(this.groupBox2))
+                if (TxtboxCheckEmpty(this.groupBox6) || TxtboxCheckWrongValue(this.groupBox6))
                 {
-                    return;
-                }
-                if (TxtboxCheckWrongValue(this.groupBox2))
-                {
-                    return;
+                    return; 
                 }
             }
-            try
-            {
-                sss_loan = Convert.ToDouble(sss_loanTxtbox.Text);
-                pagibig_loan = Convert.ToDouble(pagibig_loanTxtbox.Text);
-                salary_loan = Convert.ToDouble(sal_loanTxtbox.Text);
-                faculty_sav_loan = Convert.ToDouble(FS_loanTxtbox.Text);
-                salary_savings = Convert.ToDouble(FSD_depositTxtbox.Text);
-                other_deduction = Convert.ToDouble(otherLoanTxtbox.Text);
-            }
-            catch (Exception)
-            {
-                if (TxtboxCheckEmpty(this.groupBox6))
-                {
-                    return;
-                }
-                if (TxtboxCheckWrongValue(this.groupBox6))
-                {
-                    return;
-                }
-            }
-
+        
             total_contrib = sss_contrib + pagibig_contrib + philhealth_contrib + tax_contrib;
             total_loan = sss_loan + pagibig_loan + salary_loan + faculty_sav_loan + salary_savings + other_deduction;
             total_deduction = total_contrib + total_loan;
-
-            total_deducTxtbox.Text = total_deduction.ToString("n");
+            total_deducTxtbox.Text = total_deduction.ToString("n2");
             netincome = grossincome - total_deduction;
-            net_incomeTxtbox.Text = netincome.ToString("n");
-
+            net_incomeTxtbox.Text = netincome.ToString("n2");
         }
-        
         public Form1()
         {
             InitializeComponent();
@@ -443,6 +493,10 @@ namespace Pinca_IT201NS_Lesson4Activity
             net_incomeTxtbox.Enabled = false;
             gross_incomeTxtbox.Enabled = false;
             total_deducTxtbox.Enabled = false;
+            sss_contribTxtbox.ReadOnly = true;
+            pagibig_contribTxtbox.ReadOnly = true;
+            philhealth_contribTxtbox.ReadOnly = true;
+            tax_contribTxtbox.ReadOnly = true;
             sss_contribTxtbox.Text = "0.00";
             pagibig_contribTxtbox.Text = "0.00";
             philhealth_contribTxtbox.Text = "0.00";
